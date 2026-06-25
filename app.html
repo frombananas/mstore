@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>mStore</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="detail">
+
+  <div class="app-detail__back">
+    <a href="index.html" class="page-back__circle">
+      <span class="page-back__arrow">&#xE72B;</span>
+    </a>
+  </div>
+
+  <main class="app-detail">
+
+    <h1 class="app-detail__title" id="app-title">App</h1>
+
+    <div class="app-detail__tabs">
+      <span class="app-detail__tab active" data-panel="0">детали</span>
+      <span class="app-detail__tab" data-panel="1">отзывы</span>
+    </div>
+
+    <div class="app-detail__panorama" id="detail-panorama">
+
+      <div class="app-detail__section">
+        <div class="app-detail__info-table">
+          <div class="app-detail__info-row">
+            <span class="app-detail__info-label">Версия</span>
+            <span class="app-detail__info-value" id="detail-version"></span>
+          </div>
+          <div class="app-detail__info-row">
+            <span class="app-detail__info-label">Последнее обновление</span>
+            <span class="app-detail__info-value" id="detail-updated"></span>
+          </div>
+          <div class="app-detail__info-row">
+            <span class="app-detail__info-label">Текущая версия</span>
+            <span class="app-detail__info-value" id="detail-current-version"></span>
+          </div>
+          <div class="app-detail__info-row">
+            <span class="app-detail__info-label">Размер</span>
+            <span class="app-detail__info-value" id="detail-size"></span>
+          </div>
+          <div class="app-detail__info-row">
+            <span class="app-detail__info-label">Категория</span>
+            <span class="app-detail__info-value" id="detail-category"></span>
+          </div>
+        </div>
+
+        <h2 class="app-detail__creator-title">СОЗДАТЕЛЬ</h2>
+        <p class="app-detail__creator-name">имя: <span id="detail-creator"></span></p>
+      </div>
+
+      <div class="app-detail__section">
+        <div class="review-list" id="review-list"></div>
+        <div class="review-form" id="review-form">
+          <h3 class="review-form__title">оставить отзыв</h3>
+          <div class="review-form__stars" id="review-stars">
+            <span data-star="1">&#9733;</span>
+            <span data-star="2">&#9733;</span>
+            <span data-star="3">&#9733;</span>
+            <span data-star="4">&#9733;</span>
+            <span data-star="5">&#9733;</span>
+          </div>
+          <textarea class="review-form__text" id="review-text" placeholder="напишите отзыв..." rows="3"></textarea>
+          <button class="review-form__btn" id="btn-submit-review">отправить</button>
+          <p class="review-form__error" id="review-error"></p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- APP BAR -->
+  <nav class="appbar appbar--detail">
+    <button class="appbar-action" id="btn-install">установить</button>
+    <div style="width:4px"></div>
+    <button class="appbar-action" id="btn-share">поделиться</button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
