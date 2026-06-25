@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>mStore — настройки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="settings">
+
+  <header class="settings-header">
+    <a href="index.html" class="page-back__btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+        <polyline points="14,18 8,12 14,6"/>
+      </svg>
+    </a>
+    <h1 class="settings-header__title">настройки</h1>
+  </header>
+
+  <main class="settings-content">
+
+    <!-- ACCOUNT SECTION -->
+    <div class="settings-section" id="settings-account">
+      <h2 class="settings-section__title">аккаунт</h2>
+
+      <div id="account-guest" class="settings-block">
+        <div class="settings-field">
+          <input type="text" id="login-username" class="settings-input" placeholder="имя пользователя">
+        </div>
+        <div class="settings-field">
+          <input type="password" id="login-password" class="settings-input" placeholder="пароль">
+        </div>
+        <button id="btn-login" class="settings-btn settings-btn--full">войти</button>
+        <p class="settings-toggle">нет аккаунта? <a href="#" id="show-reg">создать</a></p>
+        <p class="settings-error" id="account-error"></p>
+      </div>
+
+      <div id="account-reg" class="settings-block" style="display:none">
+        <div class="settings-field">
+          <input type="text" id="reg-username" class="settings-input" placeholder="имя пользователя">
+        </div>
+        <div class="settings-field">
+          <input type="password" id="reg-password" class="settings-input" placeholder="пароль">
+        </div>
+        <button id="btn-register" class="settings-btn settings-btn--full">создать аккаунт</button>
+        <p class="settings-toggle">уже есть аккаунт? <a href="#" id="show-login">войти</a></p>
+        <p class="settings-error" id="reg-error"></p>
+      </div>
+
+      <div id="account-authed" class="settings-block" style="display:none">
+        <p class="settings-desc" style="margin-bottom:10px">вы вошли как <strong id="account-username"></strong></p>
+        <div class="settings-field">
+          <input type="password" id="change-old-password" class="settings-input" placeholder="текущий пароль">
+        </div>
+        <div class="settings-field">
+          <input type="password" id="change-new-password" class="settings-input" placeholder="новый пароль">
+        </div>
+        <div class="settings-actions">
+          <button id="btn-change-password" class="settings-btn">сменить пароль</button>
+          <button id="btn-logout" class="settings-btn settings-btn--outline">выйти</button>
+        </div>
+        <p class="settings-error" id="settings-error"></p>
+      </div>
+    </div>
+
+    <!-- SUBMIT SECTION -->
+    <div class="settings-section" id="settings-submit">
+      <h2 class="settings-section__title">подать заявку</h2>
+      <div class="settings-block">
+        <p class="settings-desc" style="margin-bottom:10px">предложите приложение для магазина</p>
+        <div class="settings-field"><input type="text" id="sub-name" class="settings-input" placeholder="название *"></div>
+        <div class="settings-field"><input type="text" id="sub-publisher" class="settings-input" placeholder="издатель"></div>
+        <div class="settings-field">
+          <select id="sub-category" class="settings-input settings-select">
+            <option value="games">игры</option>
+            <option value="social">социальные</option>
+            <option value="entertainment">развлечения</option>
+            <option value="productivity">продуктивность</option>
+            <option value="utilities">инструменты</option>
+            <option value="navigation">навигация</option>
+          </select>
+        </div>
+        <div class="settings-field"><input type="text" id="sub-version" class="settings-input" placeholder="версия"></div>
+        <span class="file-label">иконка</span>
+        <div class="settings-field"><input type="file" id="sub-icon" class="settings-input-file" accept="image/*"></div>
+        <span class="file-label">файл приложения</span>
+        <div class="settings-field"><input type="file" id="sub-file" class="settings-input-file"></div>
+        <button id="btn-submit-app" class="settings-btn settings-btn--full" style="margin-top:12px">отправить заявку</button>
+        <p class="settings-error" id="sub-error"></p>
+        <p class="settings-toggle" id="sub-status" style="display:none"></p>
+      </div>
+    </div>
+
+    <!-- ABOUT SECTION -->
+    <div class="settings-section">
+      <h2 class="settings-section__title">о программе</h2>
+      <div class="settings-block">
+        <p class="settings-desc">mStore — магазин приложений в стиле Windows Phone 8.1</p>
+        <p class="settings-desc">версия: 1.0</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>mStore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+
+  <header class="pivot-header">
+    <h1 class="pivot-header__title">mStore</h1>
+  </header>
+
+  <nav class="pivot-tabs">
+    <span class="pivot-tab active">главная</span>
+    <span class="pivot-tab">категории</span>
+    <span class="pivot-tab">настройки</span>
+  </nav>
+
+  <main class="panorama" id="panorama">
+
+    <!-- PIVOT: home -->
+    <section class="panorama-section">
+      <div class="panorama-section__content">
+        <div class="app-card-grid" id="home-apps"></div>
+      </div>
+    </section>
+
+    <!-- PIVOT: categories -->
+    <section class="panorama-section">
+      <div class="panorama-section__content">
+        <div class="cat-list" id="cat-tiles"></div>
+      </div>
+    </section>
+
+    <!-- PIVOT: settings -->
+    <section class="panorama-section">
+      <div class="panorama-section__content" id="settings-panorama-content"></div>
+    </section>
+
+  </main>
+
+  <!-- APP BAR -->
+  <nav class="appbar">
+    <div style="flex:1"></div>
+    <button class="appbar-btn" id="search-open">
+      <span class="appbar-btn__circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+          <circle cx="10.5" cy="10.5" r="6.5"/>
+          <line x1="15.5" y1="15.5" x2="21" y2="21"/>
+        </svg>
+      </span>
+    </button>
+    <div style="flex:1"></div>
+  </nav>
+
+  <!-- SEARCH OVERLAY -->
+  <div class="search-overlay" id="search-overlay">
+    <div class="search-overlay__bar">
+      <button id="search-close" class="search-overlay__close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+      <input type="text" class="search-overlay__input" id="search-input" placeholder="Поиск приложений и игр">
+    </div>
+    <div class="app-list" id="search-results"></div>
+  </div>
+
+  <!-- DETAIL OVERLAY -->
+  <div class="detail-overlay" id="detail-overlay">
+    <div class="detail-overlay__bar">
+      <button id="detail-overlay-close" class="search-overlay__close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="detail-overlay__body" id="detail-overlay-body"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

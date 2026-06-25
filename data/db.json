@@ -1,0 +1,111 @@
+{
+  "apps": [
+    {
+      "id": "angry-birds-1782313872117",
+      "name": "angry birds",
+      "publisher": "rovio",
+      "category": "games",
+      "rating": 5,
+      "ratingCount": 1,
+      "size": "61 MB",
+      "originalFileName": "angry-birds.apk",
+      "version": "1.00",
+      "ageRating": "3+",
+      "description": "хз",
+      "price": "free",
+      "iconSrc": "uploads/icons/1782313871952-314086084.png",
+      "appFile": "uploads/apps/1782313871952-217796344.apk",
+      "screenshots": 0,
+      "accent": "accent-blue",
+      "createdAt": "2026-06-24T15:11:12.117Z"
+    },
+    {
+      "id": "angry-birds-rio-1782359168068",
+      "name": "angry birds rio",
+      "publisher": "rovio",
+      "category": "games",
+      "rating": 2,
+      "ratingCount": 1,
+      "size": "49 MB",
+      "originalFileName": "angry-birds.apk",
+      "version": "1.00",
+      "ageRating": "3+",
+      "description": "хз",
+      "price": "free",
+      "iconSrc": "uploads/icons/1782359167938-452055194.jpg",
+      "appFile": "uploads/apps/1782359167939-364836915.apk",
+      "screenshots": 0,
+      "accent": "accent-blue",
+      "createdAt": "2026-06-25T03:46:08.068Z"
+    }
+  ],
+  "users": [
+    {
+      "username": "print",
+      "password": "1210"
+    },
+    {
+      "username": "printa",
+      "password": "1234"
+    },
+    {
+      "username": "printb",
+      "password": "123"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "d15c2a87-c96b-4149-8a8e-c283933a169e",
+      "appId": "angry-birds-1782313872117",
+      "username": "print",
+      "rating": 5,
+      "text": "нормально",
+      "date": "2026-06-25T06:58:17.323Z"
+    },
+    {
+      "id": "c06abf4a-071f-436a-b3a1-530360e743f8",
+      "appId": "angry-birds-rio-1782359168068",
+      "username": "print",
+      "rating": 2,
+      "text": "ну и говно",
+      "date": "2026-06-25T06:58:29.130Z"
+    }
+  ],
+  "adminPassword": "admin123",
+  "submissions": [
+    {
+      "id": "b939ac28-2e24-4853-a3a2-28f24491acd8",
+      "name": "angry birds seasons",
+      "publisher": "rovio",
+      "category": "utilities",
+      "version": "1.00",
+      "ageRating": "3+",
+      "description": "",
+      "price": "free",
+      "iconSrc": "uploads/icons/1782374044044-573412101.jpg",
+      "appFile": "uploads/apps/1782374044045-346764073.apk",
+      "originalFileName": "angry_birds_seasons_v6.1.1.apk",
+      "size": "60.9 MB",
+      "submitter": "printb",
+      "status": "approved",
+      "createdAt": "2026-06-25T07:54:04.213Z"
+    },
+    {
+      "id": "d9139b5b-75d3-4782-b1d2-226968be891c",
+      "name": "сфыв",
+      "publisher": "вфывфы",
+      "category": "games",
+      "version": "вфывфы",
+      "ageRating": "3+",
+      "description": "",
+      "price": "free",
+      "iconSrc": "",
+      "appFile": "",
+      "originalFileName": "",
+      "size": "",
+      "submitter": "printb",
+      "status": "rejected",
+      "createdAt": "2026-06-25T07:57:09.297Z"
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>mStore Админка</title>
+  <style>
+    :root { --bg: #000; --fg: #fff; --green: #00a300; --red: #e51400; --font: 'Segoe UI', 'Segoe WP', sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font); background: var(--bg); color: var(--fg); padding: 24px; max-width: 800px; margin: 0 auto; -webkit-font-smoothing: antialiased; }
+    h1 { font-size: 48px; font-weight: 100; margin-bottom: 24px; letter-spacing: -1px; }
+    h2 { font-size: 18px; font-weight: 300; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.6); }
+    a { color: var(--fg); text-decoration: none; }
+    input, textarea, select { font-family: var(--font); width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.15); border-radius: 0; color: var(--fg); font-size: 15px; margin-bottom: 12px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: none; }
+    textarea { min-height: 100px; resize: vertical; }
+    select { color: var(--fg); }
+    select option { background: #000; color: #fff; }
+    button { font-family: var(--font); padding: 12px 28px; background: var(--green); color: var(--fg); border: 2px solid var(--green); border-radius: 0; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.15s; letter-spacing: 0.5px; }
+    button:active { background: var(--fg); color: var(--green); }
+    button.danger { background: var(--red); border-color: var(--red); }
+    button.danger:active { background: var(--fg); color: var(--red); }
+    button.secondary { background: transparent; border-color: rgba(255,255,255,0.4); }
+    button.secondary:active { background: var(--fg); color: #000; }
+    .card { background: rgba(255,255,255,0.04); padding: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px; }
+    .card img { width: 48px; height: 48px; object-fit: cover; border-radius: 0; }
+    .card-info { flex: 1; }
+    .card-title { font-size: 16px; font-weight: 300; }
+    .card-meta { font-size: 13px; color: rgba(255,255,255,0.5); }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions button { padding: 6px 14px; font-size: 12px; }
+    .login-box { max-width: 360px; margin: 80px auto; }
+    .login-box h2 { font-size: 28px; font-weight: 100; text-transform: none; letter-spacing: 0; color: var(--fg); margin-bottom: 20px; }
+    .form-row { margin-bottom: 8px; }
+    .file-label { display: block; padding: 8px 0; font-size: 13px; color: rgba(255,255,255,0.6); }
+    .inline-flex { display: flex; gap: 12px; align-items: center; }
+    .mt-20 { margin-top: 20px; }
+    .mb-20 { margin-bottom: 20px; }
+    .msg { padding: 10px 14px; margin-bottom: 12px; font-size: 14px; border: 2px solid; }
+    .msg-ok { border-color: var(--green); color: var(--green); }
+    .msg-err { border-color: var(--red); color: var(--red); }
+    .hidden { display: none; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header-bar span { font-size: 13px; color: rgba(255,255,255,0.4); }
+    .tab-bar { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid rgba(255,255,255,0.1); }
+    .tab { padding: 8px 24px; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 15px; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+    .tab.active { color: var(--fg); border-bottom-color: var(--fg); }
+    #searchBox { margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+<div id="login" class="login-box">
+  <h2 style="margin-bottom:20px">mStore Админка</h2>
+  <input type="password" id="loginPass" placeholder="Пароль администратора">
+  <button onclick="login()" style="width:100%">Войти</button>
+  <p id="loginErr" style="color:#e51400;margin-top:10px;font-size:14px"></p>
+</div>
+
+<div id="panel" class="hidden">
+
+  <div class="header-bar">
+    <h1 style="margin:0">Админка</h1>
+    <span id="networkInfo"></span>
+  </div>
+
+  <div class="tab-bar">
+    <span class="tab active" onclick="switchTab('apps')">Приложения</span>
+    <span class="tab" onclick="switchTab('add')">Добавить</span>
+    <span class="tab" onclick="switchTab('submissions')">Заявки</span>
+    <span class="tab" onclick="switchTab('settings')">Настройки</span>
+  </div>
+
+  <!-- TAB: Apps -->
+  <div id="tab-apps" class="tab-content">
+    <input type="text" id="searchBox" placeholder="Поиск приложений..." oninput="renderApps()">
+    <div id="appList"></div>
+  </div>
+
+  <!-- TAB: Add App -->
+  <div id="tab-add" class="tab-content hidden">
+    <h2>Добавить приложение</h2>
+    <form id="addForm" onsubmit="addApp(event)">
+      <div class="form-row">
+        <input type="text" id="addName" placeholder="Название *" required>
+      </div>
+      <div class="form-row">
+        <input type="text" id="addPublisher" placeholder="Издатель">
+      </div>
+      <div class="form-row">
+        <select id="addCategory">
+          <option value="games">Игры</option>
+          <option value="social">Социальные</option>
+          <option value="entertainment">Развлечения</option>
+          <option value="productivity">Продуктивность</option>
+          <option value="utilities">Утилиты</option>
+          <option value="navigation">Навигация</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input type="text" id="addVersion" placeholder="Версия (например 1.0.0)">
+      </div>
+      <div class="form-row">
+        <select id="addAge">
+          <option value="3+">3+</option>
+          <option value="7+">7+</option>
+          <option value="12+">12+</option>
+          <option value="16+">16+</option>
+          <option value="18+">18+</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <textarea id="addDesc" placeholder="Описание"></textarea>
+      </div>
+      <div class="form-row">
+        <input type="text" id="addPrice" placeholder="Цена (например 1.99 или free)">
+      </div>
+      <div class="form-row">
+        <span class="file-label">Иконка приложения (изображение)</span>
+        <input type="file" id="addIcon" accept="image/*">
+      </div>
+      <div class="form-row">
+        <span class="file-label">Файл приложения (.xap, .appx, .apk)</span>
+        <input type="file" id="addAppFile">
+      </div>
+      <div id="addMsg" class="hidden"></div>
+      <button type="submit">ОПУБЛИКОВАТЬ</button>
+    </form>
+  </div>
+
+  <!-- TAB: Submissions -->
+  <div id="tab-submissions" class="tab-content hidden">
+    <h2>Заявки на добавление</h2>
+    <div id="submissionsList"></div>
+  </div>
+
+  <!-- TAB: Settings -->
+  <div id="tab-settings" class="tab-content hidden">
+    <h2>Сменить пароль</h2>
+    <input type="password" id="newPass" placeholder="Новый пароль (мин. 4 символа)">
+    <button onclick="changePassword()">ОБНОВИТЬ ПАРОЛЬ</button>
+    <div id="settingsMsg" class="hidden" style="margin-top:12px"></div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:100;display:none;align-items:center;justify-content:center;padding:24px">
+    <div style="background:#111;padding:24px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto">
+      <h2 style="margin-bottom:16px">Редактировать</h2>
+      <form id="editForm" onsubmit="saveEdit(event)">
+        <input type="hidden" id="editId">
+        <input type="text" id="editName" placeholder="Название" required>
+        <input type="text" id="editPublisher" placeholder="Издатель">
+        <select id="editCategory">
+          <option value="games">Игры</option>
+          <option value="social">Социальные</option>
+          <option value="entertainment">Развлечения</option>
+          <option value="productivity">Продуктивность</option>
+          <option value="utilities">Утилиты</option>
+          <option value="navigation">Навигация</option>
+        </select>
+        <input type="text" id="editVersion" placeholder="Версия">
+        <select id="editAge">
+          <option value="3+">3+</option>
+          <option value="7+">7+</option>
+          <option value="12+">12+</option>
+          <option value="16+">16+</option>
+          <option value="18+">18+</option>
+        </select>
+        <input type="text" id="editPrice" placeholder="Цена">
+        <textarea id="editDesc" placeholder="Описание"></textarea>
+        <span class="file-label">Новая иконка (оставьте пустым чтобы оставить текущую)</span>
+        <input type="file" id="editIcon" accept="image/*">
+        <span class="file-label">Новый файл приложения</span>
+        <input type="file" id="editAppFile">
+        <div id="editMsg" class="hidden"></div>
+        <div class="inline-flex mt-20">
+          <button type="submit">СОХРАНИТЬ</button>
+          <button type="button" class="secondary" onclick="closeEdit()">ОТМЕНА</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+let token = localStorage.getItem('mstore_token') || '';
+let apps = [];
+
+function msg(el, text, type) {
+  el.className = 'msg msg-' + type;
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+
+function login() {
+  const pass = document.getElementById('loginPass').value;
+  fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pass })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      token = data.token;
+      localStorage.setItem('mstore_token', token);
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('panel').classList.remove('hidden');
+      document.getElementById('loginErr').textContent = '';
+      loadApps();
+    } else {
+        document.getElementById('loginErr').textContent = 'Неверный пароль';
+      }
+    })
+    .catch(() => document.getElementById('loginErr').textContent = 'Ошибка соединения');
+}
+
+function checkAuth() {
+  if (token) {
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    loadApps();
+  }
+}
+
+function getHeaders() {
+  return {
+    'Authorization': 'Bearer ' + token
+  };
+}
+
+function loadApps() {
+  fetch('/api/apps')
+    .then(r => r.json())
+    .then(data => { apps = data; renderApps(); })
+    .catch(() => {});
+}
+
+function loadSubmissions() {
+  fetch('/api/submissions', { headers: getHeaders() })
+    .then(r => r.json())
+    .then(data => renderSubmissions(data))
+    .catch(() => {});
+}
+
+function renderSubmissions(list) {
+  const container = document.getElementById('submissionsList');
+  const pending = list.filter(s => s.status === 'pending');
+  if (pending.length === 0) {
+    container.innerHTML = '<p style="color:rgba(255,255,255,0.4);padding:16px">Нет ожидающих заявок</p>';
+    return;
+  }
+  container.innerHTML = '';
+  pending.forEach(sub => {
+    const iconHtml = sub.iconSrc ? '<img src="' + sub.iconSrc + '" alt="">' : '<div style="width:48px;height:48px;background:rgba(255,255,255,0.1)"></div>';
+    container.innerHTML += '<div class="card">'
+      + iconHtml
+      + '<div class="card-info">'
+      + '<div class="card-title">' + sub.name + '</div>'
+      + '<div class="card-meta">' + (sub.publisher || '—') + ' &middot; ' + (sub.category || '') + (sub.submitter ? ' &middot; от: ' + sub.submitter : '') + '</div>'
+      + '</div>'
+      + '<div class="card-actions">'
+      + '<button onclick="approveSub(\'' + sub.id + '\')">ПРИНЯТЬ</button>'
+      + '<button class="danger" onclick="rejectSub(\'' + sub.id + '\')">ОТКЛОНИТЬ</button>'
+      + '</div>'
+      + '</div>';
+  });
+}
+
+function approveSub(id) {
+  if (!confirm('Принять эту заявку?')) return;
+  fetch('/api/submissions/' + id, {
+    method: 'PUT',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, getHeaders()),
+    body: JSON.stringify({ action: 'approve' })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) { loadSubmissions(); loadApps(); }
+    else alert(data.error);
+  })
+  .catch(() => alert('Ошибка'));
+}
+
+function rejectSub(id) {
+  if (!confirm('Отклонить эту заявку?')) return;
+  fetch('/api/submissions/' + id, {
+    method: 'PUT',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, getHeaders()),
+    body: JSON.stringify({ action: 'reject' })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) loadSubmissions();
+    else alert(data.error);
+  })
+  .catch(() => alert('Ошибка'));
+}
+
+function renderApps() {
+  const list = document.getElementById('appList');
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const filtered = q ? apps.filter(a => a.name.toLowerCase().includes(q)) : apps;
+  list.innerHTML = '';
+  if (filtered.length === 0) {
+    list.innerHTML = '<p style="color:rgba(255,255,255,0.4);padding:16px">Приложений не найдено</p>';
+    return;
+  }
+  filtered.forEach(app => {
+    const iconSrc = app.iconSrc || '';
+    list.innerHTML += '<div class="card">'
+      + (iconSrc ? '<img src="' + iconSrc + '" alt="">' : '<div style="width:48px;height:48px;background:rgba(255,255,255,0.1)"></div>')
+      + '<div class="card-info">'
+      + '<div class="card-title">' + app.name + '</div>'
+      + '<div class="card-meta">' + (app.publisher || 'Unknown') + ' &middot; ' + (app.category || '') + ' &middot; ' + (app.version || '') + '</div>'
+      + '</div>'
+      + '<div class="card-actions">'
+      + '<button class="secondary" onclick="openEdit(\'' + app.id + '\')">РЕДАКТИРОВАТЬ</button>'
+      + '<button class="danger" onclick="deleteApp(\'' + app.id + '\')">УДАЛИТЬ</button>'
+      + '</div>'
+      + '</div>';
+  });
+}
+
+function addApp(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'ПУБЛИКАЦИЯ...';
+
+  const formData = new FormData();
+  formData.append('name', document.getElementById('addName').value);
+  formData.append('publisher', document.getElementById('addPublisher').value);
+  formData.append('category', document.getElementById('addCategory').value);
+  formData.append('version', document.getElementById('addVersion').value);
+  formData.append('ageRating', document.getElementById('addAge').value);
+  formData.append('description', document.getElementById('addDesc').value);
+  formData.append('price', document.getElementById('addPrice').value || 'free');
+
+  const iconFile = document.getElementById('addIcon').files[0];
+  const appFile = document.getElementById('addAppFile').files[0];
+  if (iconFile) formData.append('icon', iconFile);
+  if (appFile) formData.append('appFile', appFile);
+
+  const h = getHeaders();
+  h['Accept'] = 'application/json';
+
+  fetch('/api/apps', {
+    method: 'POST',
+    headers: h,
+    body: formData
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      msg(document.getElementById('addMsg'), data.error, 'err');
+      btn.disabled = false;
+      btn.textContent = 'ОПУБЛИКОВАТЬ';
+    } else {
+      msg(document.getElementById('addMsg'), 'Приложение "' + data.name + '" опубликовано!', 'ok');
+      document.getElementById('addForm').reset();
+      btn.disabled = false;
+      btn.textContent = 'ОПУБЛИКОВАТЬ';
+      loadApps();
+    }
+  })
+  .catch(() => {
+    msg(document.getElementById('addMsg'), 'Ошибка сервера', 'err');
+    btn.disabled = false;
+    btn.textContent = 'ОПУБЛИКОВАТЬ';
+  });
+}
+
+function deleteApp(id) {
+  if (!confirm('Удалить это приложение?')) return;
+  fetch('/api/apps/' + id, {
+    method: 'DELETE',
+    headers: getHeaders()
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) loadApps();
+    else alert(data.error);
+  })
+  .catch(() => alert('Ошибка'));
+}
+
+function openEdit(id) {
+  const app = apps.find(a => a.id === id);
+  if (!app) return;
+  document.getElementById('editId').value = app.id;
+  document.getElementById('editName').value = app.name;
+  document.getElementById('editPublisher').value = app.publisher || '';
+  document.getElementById('editCategory').value = app.category || 'games';
+  document.getElementById('editVersion').value = app.version || '';
+  document.getElementById('editAge').value = app.ageRating || '3+';
+  document.getElementById('editDesc').value = app.description || '';
+  document.getElementById('editPrice').value = app.price || '';
+  document.getElementById('editModal').style.display = 'flex';
+  document.getElementById('editModal').classList.remove('hidden');
+  document.getElementById('editMsg').classList.add('hidden');
+}
+
+function closeEdit() {
+  document.getElementById('editModal').style.display = 'none';
+  document.getElementById('editModal').classList.add('hidden');
+}
+
+function saveEdit(e) {
+  e.preventDefault();
+  const id = document.getElementById('editId').value;
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'СОХРАНЕНИЕ...';
+
+  const formData = new FormData();
+  formData.append('name', document.getElementById('editName').value);
+  formData.append('publisher', document.getElementById('editPublisher').value);
+  formData.append('category', document.getElementById('editCategory').value);
+  formData.append('version', document.getElementById('editVersion').value);
+  formData.append('ageRating', document.getElementById('editAge').value);
+  formData.append('description', document.getElementById('editDesc').value);
+  formData.append('price', document.getElementById('editPrice').value || 'free');
+
+  const iconFile = document.getElementById('editIcon').files[0];
+  const appFile = document.getElementById('editAppFile').files[0];
+  if (iconFile) formData.append('icon', iconFile);
+  if (appFile) formData.append('appFile', appFile);
+
+  const h = getHeaders();
+  h['Accept'] = 'application/json';
+
+  fetch('/api/apps/' + id, {
+    method: 'PUT',
+    headers: h,
+    body: formData
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      msg(document.getElementById('editMsg'), data.error, 'err');
+    } else {
+      msg(document.getElementById('editMsg'), 'Сохранено!', 'ok');
+      loadApps();
+      setTimeout(closeEdit, 800);
+    }
+    btn.disabled = false;
+    btn.textContent = 'СОХРАНИТЬ';
+  })
+  .catch(() => {
+    msg(document.getElementById('editMsg'), 'Ошибка', 'err');
+    btn.disabled = false;
+    btn.textContent = 'СОХРАНИТЬ';
+  });
+}
+
+function changePassword() {
+  const pass = document.getElementById('newPass').value;
+  if (pass.length < 4) { document.getElementById('settingsMsg').textContent = 'Минимум 4 символа'; document.getElementById('settingsMsg').className = 'msg msg-err'; return; }
+  fetch('/api/admin/password', {
+    method: 'PUT',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, getHeaders()),
+    body: JSON.stringify({ newPassword: pass })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('settingsMsg').textContent = 'Пароль обновлён!';
+      document.getElementById('settingsMsg').className = 'msg msg-ok';
+      document.getElementById('newPass').value = '';
+    } else {
+      document.getElementById('settingsMsg').textContent = data.error;
+      document.getElementById('settingsMsg').className = 'msg msg-err';
+    }
+  })
+  .catch(() => { document.getElementById('settingsMsg').textContent = 'Ошибка'; document.getElementById('settingsMsg').className = 'msg msg-err'; });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+  document.querySelector('.tab[onclick*="' + name + '"]').classList.add('active');
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  if (name === 'submissions') loadSubmissions();
+}
+
+// Show network info
+fetch('/api/apps').then(r => r.json()).then(data => {
+  document.getElementById('networkInfo').textContent = data.length + ' приложений в магазине';
+}).catch(() => {});
+
+checkAuth();
+</script>
+</body>
+</html>
