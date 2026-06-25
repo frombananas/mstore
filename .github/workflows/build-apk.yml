@@ -8,145 +8,24 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: 17
+          node-version: '20'
+          cache: 'npm'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Generate APK
-        run: |
-          set -e
-          # Create Android project
-          mkdir -p app/src/main/java/com/mstore
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-hdpi
-          mkdir -p app/src/main/res/mipmap-mdpi
-          mkdir -p app/src/main/res/mipmap-xhdpi
-          mkdir -p app/src/main/res/mipmap-xxhdpi
-          mkdir -p app/src/main/res/mipmap-xxxhdpi
-          mkdir -p gradle/wrapper
-
-          # Generate launcher icon using ImageMagick (pre-installed on ubuntu-latest)
-          convert -size 48x48 xc:black -fill white -font DejaVu-Sans-Bold -pointsize 32 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-mdpi/ic_launcher.png
-          convert -size 72x72 xc:black -fill white -font DejaVu-Sans-Bold -pointsize 48 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-hdpi/ic_launcher.png
-          convert -size 96x96 xc:black -fill white -font DejaVu-Sans-Bold -pointsize 64 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          convert -size 144x144 xc:black -fill white -font DejaVu-Sans-Bold -pointsize 96 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-
-          # MainActivity
-          cat > app/src/main/java/com/mstore/MainActivity.java << 'JAVAEOF'
-package com.mstore;
-
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebSettings;
-import android.view.View;
-
-public class MainActivity extends android.app.Activity {
-    private WebView webView;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        webView = new WebView(this);
-        setContentView(webView);
-
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        webView.loadUrl("https://mstore.vercel.app");
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
-    }
-}
-JAVAEOF
-
-          # AndroidManifest
-          cat > app/src/main/AndroidManifest.xml << 'XMLEOF'
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.mstore" android:versionCode="1" android:versionName="1.0">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <application android:allowBackup="true" android:label="mStore"
-        android:icon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.mStore"
-        android:usesCleartextTraffic="false">
-        <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-XMLEOF
-
-          # Theme
-          cat > app/src/main/res/values/styles.xml << 'STYLESEOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.mStore" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-    </style>
-</resources>
-STYLESEOF
-
-          # Build files
-          cat > build.gradle << 'BUILDEOF'
-buildscript {
-    repositories { google(); mavenCentral() }
-    dependencies { classpath 'com.android.tools.build:gradle:8.2.0' }
-}
-allprojects { repositories { google(); mavenCentral() } }
-BUILDEOF
-
-          cat > app/build.gradle << 'APPEOF'
-apply plugin: 'com.android.application'
-android {
-    namespace 'com.mstore'
-    compileSdk 34
-    defaultConfig {
-        applicationId 'com.mstore'
-        minSdk 21
-        targetSdk 34
-        versionCode 1
-        versionName '1.0'
-    }
-    buildTypes { debug { isDefault true } }
-}
-APPEOF
-
-          cat > settings.gradle << 'SETTINGSEOF'
-include ':app'
-rootProject.name = 'mstore'
-SETTINGSEOF
-
-          echo "org.gradle.jvmargs=-Xmx2g" > gradle.properties
-
-          # Use pre-installed gradle wrapper
-          ./gradlew wrapper --gradle-version 8.5
-
-          # Build debug APK
-          ./gradlew assembleDebug
+      - name: Build APK with webapkify
+        run: npx webapkify build
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mstore-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: webapkify/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
