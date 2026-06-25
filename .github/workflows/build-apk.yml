@@ -1,0 +1,155 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Generate APK
+        run: |
+          # Create Android project
+          mkdir -p app/src/main/java/com/mstore
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p gradle/wrapper
+
+          # Generate launcher icon
+          sudo apt-get update -qq && sudo apt-get install -y imagemagick -qq
+          convert -size 48x48 xc:black -fill white -font Helvetica -pointsize 32 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert -size 72x72 xc:black -fill white -font Helvetica -pointsize 48 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert -size 96x96 xc:black -fill white -font Helvetica -pointsize 64 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert -size 144x144 xc:black -fill white -font Helvetica -pointsize 96 -gravity center -annotate +0+0 'M' app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+
+          # MainActivity - loads mstore.vercel.app in WebView
+          cat > app/src/main/java/com/mstore/MainActivity.java << 'JAVA'
+package com.mstore;
+
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+import android.view.View;
+
+public class MainActivity extends android.app.Activity {
+    private WebView webView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.loadUrl("https://mstore.vercel.app");
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+}
+JAVA
+
+          # AndroidManifest
+          cat > app/src/main/AndroidManifest.xml << 'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mstore" android:versionCode="1" android:versionName="1.0">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:allowBackup="true" android:label="mStore"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.mStore"
+        android:usesCleartextTraffic="false"
+        android:icon="@mipmap/ic_launcher">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+XML
+
+          # Theme
+          cat > app/src/main/res/values/styles.xml << 'STYLES'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.mStore" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+</resources>
+STYLES
+
+          # Build files
+          cat > build.gradle << 'B'
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.2.0' }
+}
+allprojects { repositories { google(); mavenCentral() } }
+B
+          cat > app/build.gradle << 'AB'
+apply plugin: 'com.android.application'
+android {
+    namespace 'com.mstore'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.mstore'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes { debug { isDefault true } }
+}
+AB
+          cat > settings.gradle << 'S'
+include ':app'
+rootProject.name = 'mstore'
+S
+          echo "org.gradle.jvmargs=-Xmx2g" > gradle.properties
+
+          # Gradle wrapper
+          curl -sL "https://services.gradle.org/distributions/gradle-8.5-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp/gradle
+          /tmp/gradle/gradle-8.5/bin/gradle wrapper --project-dir .
+
+          # Build debug APK
+          ANDROID_HOME=$ANDROID_SDK_ROOT ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mstore-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
