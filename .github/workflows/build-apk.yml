@@ -25,6 +25,38 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Prepare web files
+        run: |
+          mkdir -p dist
+          cp index.html app.html category.html settings.html dist/
+          cp style.css app.js config.js sw.js manifest.json dist/
+          mkdir -p dist/icons
+          cp icons/*.png dist/icons/ 2>/dev/null || true
+          ls -la dist/
+
+      - name: Create webapkify config
+        run: |
+          cat > webapkify.config.ts << 'EOF'
+import { defineConfig } from 'webapkify';
+
+export default defineConfig({
+  appName: 'mStore',
+  packageName: 'com.mstore',
+  versionCode: 1,
+  versionName: '1.0',
+  minSdkVersion: 21,
+  targetSdkVersion: 34,
+  srcDir: 'dist',
+  icon: 'dist/icons/icon-512.png',
+  splash: {
+    backgroundColor: '#000000',
+  },
+  permissions: ['INTERNET'],
+  webContentsDebuggingEnabled: false,
+});
+EOF
+          cat webapkify.config.ts
+
       - name: Build APK with webapkify
         run: npx webapkify build
 
