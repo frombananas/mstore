@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "public": true,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/category", "destination": "/category.html" },
+    { "source": "/settings", "destination": "/settings.html" }
+  ]
+}

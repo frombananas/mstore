@@ -1426,3 +1426,84 @@ body {
     min-width: 80vw;
   }
 }
+
+/* ================================
+   MOBILE ADAPTATION
+   ================================ */
+
+@media (max-width: 480px) {
+  .pivot-header__title {
+    font-size: 64px;
+  }
+  .pivot-tab {
+    font-size: 28px;
+    padding: 6px 20px 10px 0;
+  }
+  .pivot-header {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 0 0 16px;
+  }
+  .pivot-tabs {
+    padding: 4px 0 0 16px;
+  }
+  .panorama {
+    padding-bottom: calc(var(--appbar-h) + 8px + env(safe-area-inset-bottom, 0px));
+  }
+  .panorama-section {
+    flex: 0 0 100vw;
+    min-width: 100vw;
+  }
+  .panorama-section__content {
+    padding: 0 16px;
+  }
+  .app-list-item {
+    padding: 12px 16px;
+  }
+  .app-list-item__name {
+    font-size: 15px;
+  }
+  .appbar {
+    height: 56px;
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
+  }
+  .appbar--detail {
+    height: 64px;
+  }
+  .appbar-btn__circle {
+    width: 36px;
+    height: 36px;
+  }
+  .appbar-action {
+    font-size: 14px;
+    padding: 8px 16px;
+    width: auto;
+    min-width: 100px;
+  }
+  .settings-header__title {
+    font-size: 28px;
+  }
+  .detail-overlay__name {
+    font-size: 28px;
+  }
+  .detail-overlay__icon {
+    width: 72px;
+    height: 72px;
+  }
+  .app-detail__title {
+    font-size: 42px;
+  }
+  .app-detail__tab {
+    font-size: 18px;
+    padding: 8px 20px 10px;
+  }
+  .app-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+  .app-card {
+    height: 120px;
+  }
+  .page-back__circle {
+    width: 36px;
+    height: 36px;
+  }
+}

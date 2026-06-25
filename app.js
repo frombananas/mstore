@@ -49,7 +49,7 @@
   }
 
   function loadAppCategories() {
-    return fetch('/api/categories').then(function (r) { return r.json(); }).then(function (data) {
+    return fetch(API_URL + '/api/categories').then(function (r) { return r.json(); }).then(function (data) {
       categories = data.map(function (c) {
         var icons = {
           games: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><rect x="2" y="6" width="20" height="12"/><line x1="7" y1="12" x2="11" y2="12"/><line x1="9" y1="10" x2="9" y2="14"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
@@ -67,7 +67,7 @@
   }
 
   function loadApps() {
-    return fetch('/api/apps').then(function (r) { return r.json(); }).then(function (data) {
+    return fetch(API_URL + '/api/apps').then(function (r) { return r.json(); }).then(function (data) {
       apps = data;
       return apps;
     });
@@ -113,14 +113,14 @@
 
   function renderAppIcon(app, size) {
     if (app.iconSrc) {
-      return '<img src="' + app.iconSrc + '" alt="' + app.name + '" style="width:' + size + 'px;height:' + size + 'px;object-fit:cover;border-radius:0">';
+      return '<img src="' + API_URL + '/' + app.iconSrc + '" alt="' + app.name + '" style="width:' + size + 'px;height:' + size + 'px;object-fit:cover;border-radius:0">';
     }
     return '<div style="width:' + size + 'px;height:' + size + 'px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.08)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18"/></svg></div>';
   }
 
   function renderFeaturedTileIcon(app) {
     if (app.iconSrc) {
-      return '<span class="featured-tile__icon"><img src="' + app.iconSrc + '" alt="' + app.name + '"></span>';
+      return '<span class="featured-tile__icon"><img src="' + API_URL + '/' + app.iconSrc + '" alt="' + app.name + '"></span>';
     }
     return '<span class="featured-tile__icon" style="background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18"/></svg></span>';
   }
@@ -237,7 +237,7 @@
     list.forEach(function (app) {
       var tileContent = '';
       if (app.iconSrc) {
-        tileContent = '<img src="' + app.iconSrc + '" alt="' + app.name + '">';
+        tileContent = '<img src="' + API_URL + '/' + app.iconSrc + '" alt="' + app.name + '">';
       } else {
         tileContent = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#1a1a1a"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18"/></svg></div>';
       }
@@ -367,7 +367,7 @@
           var username = u ? u.value.trim() : '';
           var password = p ? p.value : '';
           if (!username || !password) { if (errorEl) errorEl.textContent = 'заполните поля'; return; }
-          fetch('/api/login', {
+          fetch(API_URL + '/api/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password })
@@ -392,7 +392,7 @@
           var username = u ? u.value.trim() : '';
           var password = p ? p.value : '';
           if (!username || !password) { if (errorEl) errorEl.textContent = 'заполните поля'; return; }
-          fetch('/api/register', {
+          fetch(API_URL + '/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password })
@@ -444,7 +444,7 @@
           var oldPw = oldEl ? oldEl.value : '';
           var newPw = newEl ? newEl.value : '';
           if (!oldPw || !newPw) { if (errorEl) errorEl.textContent = 'заполните поля'; return; }
-          fetch('/api/account/password', {
+          fetch(API_URL + '/api/account/password', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: currentUser, oldPassword: oldPw, newPassword: newPw })
@@ -491,7 +491,7 @@
           subBtn.disabled = true;
           subBtn.textContent = 'отправка...';
 
-          fetch('/api/submissions', {
+          fetch(API_URL + '/api/submissions', {
             method: 'POST',
             body: fd
           }).then(function (r) {
@@ -665,12 +665,12 @@
         if (cat) catName = cat.name;
 
         var iconHtml = app.iconSrc
-          ? '<img src="' + app.iconSrc + '" alt="" class="detail-overlay__icon">'
+          ? '<img src="' + API_URL + '/' + app.iconSrc + '" alt="" class="detail-overlay__icon">'
           : '<div style="width:96px;height:96px;background:rgba(255,255,255,0.08);margin-bottom:12px"></div>';
 
         var hasFile = app.appFile && app.appFile !== '';
         var downloadHtml = hasFile
-          ? '<a href="' + app.appFile + '" class="detail-overlay__download" download>скачать ' + (app.originalFileName || '') + '</a>'
+          ? '<a href="' + API_URL + '/' + app.appFile + '" class="detail-overlay__download" download>скачать ' + (app.originalFileName || '') + '</a>'
           : '<div class="detail-overlay__download" aria-disabled="true">файл не доступен</div>';
 
         body.innerHTML = ''
@@ -817,7 +817,7 @@
     // Reviews
     var reviewList = document.getElementById('review-list');
     if (reviewList) {
-      fetch('/api/reviews/' + appId).then(function (r) { return r.json(); }).then(function (reviews) {
+      fetch(API_URL + '/api/reviews/' + appId).then(function (r) { return r.json(); }).then(function (reviews) {
         var rHtml = '';
         if (reviews.length === 0) {
           rHtml = '<p class="review-list__empty">отзывов пока нет</p>';
@@ -880,7 +880,7 @@
         submitReviewBtn.disabled = true;
         submitReviewBtn.textContent = 'отправка...';
 
-        fetch('/api/reviews', {
+        fetch(API_URL + '/api/reviews', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ appId: appId, username: currentUser, rating: selectedRating, text: text })
@@ -894,7 +894,7 @@
           submitReviewBtn.textContent = 'отправлено';
           setTimeout(function () { submitReviewBtn.textContent = 'отправить'; }, 2000);
           // Reload reviews
-          fetch('/api/reviews/' + appId).then(function (r2) { return r2.json(); }).then(function (reviews) {
+          fetch(API_URL + '/api/reviews/' + appId).then(function (r2) { return r2.json(); }).then(function (reviews) {
             var rHtml = '';
             reviews.forEach(function (r) {
               rHtml += '<div class="review-item">'
@@ -924,7 +924,7 @@
           installBtn.textContent = 'загрузка...';
           installBtn.classList.add('is-installing');
           var link = document.createElement('a');
-          link.href = app.appFile;
+          link.href = API_URL + '/' + app.appFile;
           link.download = (app.originalFileName || app.name).replace(/\.apk$/i, '') + '.apk';
           document.body.appendChild(link);
           link.click();
@@ -1042,7 +1042,7 @@
         var username = document.getElementById('login-username') ? document.getElementById('login-username').value.trim() : '';
         var password = document.getElementById('login-password') ? document.getElementById('login-password').value : '';
         if (!username || !password) { if (accountError) accountError.textContent = 'заполните поля'; return; }
-        fetch('/api/login', {
+        fetch(API_URL + '/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: username, password: password })
@@ -1066,7 +1066,7 @@
         var username = document.getElementById('reg-username') ? document.getElementById('reg-username').value.trim() : '';
         var password = document.getElementById('reg-password') ? document.getElementById('reg-password').value : '';
         if (!username || !password) { if (regError) regError.textContent = 'заполните поля'; return; }
-        fetch('/api/register', {
+        fetch(API_URL + '/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: username, password: password })
@@ -1099,7 +1099,7 @@
         var oldPw = document.getElementById('change-old-password') ? document.getElementById('change-old-password').value : '';
         var newPw = document.getElementById('change-new-password') ? document.getElementById('change-new-password').value : '';
         if (!oldPw || !newPw) { if (settingsError) settingsError.textContent = 'заполните поля'; return; }
-        fetch('/api/account/password', {
+        fetch(API_URL + '/api/account/password', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: currentUser, oldPassword: oldPw, newPassword: newPw })
@@ -1146,7 +1146,7 @@
         subBtn.disabled = true;
         subBtn.textContent = 'отправка...';
 
-        fetch('/api/submissions', {
+        fetch(API_URL + '/api/submissions', {
           method: 'POST',
           body: fd
         }).then(function (r) {
