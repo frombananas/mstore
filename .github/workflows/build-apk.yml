@@ -10,58 +10,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare web files
-        run: |
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g webapkify
+      - run: |
           mkdir -p dist
           cp index.html app.html category.html settings.html dist/
           cp style.css app.js config.js sw.js manifest.json dist/
           mkdir -p dist/icons
           cp icons/*.png dist/icons/ 2>/dev/null || true
-          ls -la dist/
-
-      - name: Create webapkify config
-        run: |
-          cat > webapkify.config.ts << 'EOF'
-import { defineConfig } from 'webapkify';
-
-export default defineConfig({
-  appName: 'mStore',
-  packageName: 'com.mstore',
-  versionCode: 1,
-  versionName: '1.0',
-  minSdkVersion: 21,
-  targetSdkVersion: 34,
-  srcDir: 'dist',
-  icon: 'dist/icons/icon-512.png',
-  splash: {
-    backgroundColor: '#000000',
-  },
-  permissions: ['INTERNET'],
-  webContentsDebuggingEnabled: false,
-});
+      - run: |
+          cat > webapkify.config.json << 'EOF'
+{
+  "appName": "mStore",
+  "packageName": "com.mstore",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "minSdkVersion": 21,
+  "targetSdkVersion": 34,
+  "srcDir": "dist",
+  "icon": "dist/icons/icon-512.png",
+  "splash": { "backgroundColor": "#000000" },
+  "permissions": ["INTERNET"]
+}
 EOF
-          cat webapkify.config.ts
-
-      - name: Build APK with webapkify
-        run: npx webapkify build
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - run: webapkify build
+      - uses: actions/upload-artifact@v4
         with:
           name: mstore-apk
           path: webapkify/app/build/outputs/apk/debug/app-debug.apk
